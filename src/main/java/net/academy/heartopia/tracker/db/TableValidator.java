@@ -10,7 +10,7 @@ import java.sql.Statement;
 public class TableValidator {
 
     public void validateTables() throws SQLException {
-        validateTimeTable();
+        validateTimePeriodTable();
         validateWeatherTable();
         validateLocationTable();
         validateFishTypeTable();
@@ -19,8 +19,8 @@ public class TableValidator {
         validateFishWeatherTable();
     }
 
-    public void validateTimeTable() throws SQLException {
-        String tableName = "day_time";
+    public void validateTimePeriodTable() throws SQLException {
+        String tableName = "time_period";
         String sqlCreate = """
                  CREATE TABLE '%s' (
                  'id' INTEGER PRIMARY KEY,
@@ -33,10 +33,10 @@ public class TableValidator {
         String sqlInsert = """
                 INSERT INTO '%s' (id, title, start, end)
                  VALUES
-                 (1, 'Morning', 8, 14),
-                 (2, 'Day', 14, 20),
-                 (3, 'Evening', 20, 2),
-                 (4, 'Night', 2, 8)
+                 (1, 'Night', 2, 8),
+                 (2, 'Morning', 8, 14),
+                 (3, 'Day', 14, 20),
+                 (4, 'Evening', 20, 2)
                 """.formatted(tableName);
         validateTable(tableName, sqlCreate, sqlInsert);
     }
@@ -116,11 +116,12 @@ public class TableValidator {
         String tableName = "fish";
         String sqlCreate = """
                  CREATE TABLE '%s' (
-                 'id' INTEGER PRIMARY KEY,
-                 'name' TEXT NOT NULL,
+                 'id' INTEGER PRIMARY KEY AUTOINCREMENT,
+                 'name' CHAR(150) NOT NULL UNIQUE,
                  'level' INTEGER NOT NULL,
                  'type_id' INTEGER NOT NULL,
                  'location_id' INTEGER NOT NULL,
+                 'is_caught' BOOLEAN DEFAULT 0,
                  FOREIGN KEY(type_id) REFERENCES fish_type(id),
                  FOREIGN KEY(location_id) REFERENCES location(id)
                  )
@@ -151,8 +152,8 @@ public class TableValidator {
                  CREATE TABLE '%s' (
                  'fish_id' INTEGER NOT NULL,
                  'time_id' INTEGER NOT NULL,
-                 FOREIGN KEY(fish_id) REFERENCES fish(id),
-                 FOREIGN KEY(time_id) REFERENCES day_time(id)
+                 FOREIGN KEY(fish_id) REFERENCES fish(id) ON DELETE CASCADE,
+                 FOREIGN KEY(time_id) REFERENCES time_period(id) ON DELETE CASCADE
                  )
                  """.formatted(tableName);
 
@@ -180,8 +181,8 @@ public class TableValidator {
                  CREATE TABLE '%s' (
                  'fish_id' INTEGER NOT NULL,
                  'weather_id' INTEGER NOT NULL,
-                 FOREIGN KEY(fish_id) REFERENCES fish(id),
-                 FOREIGN KEY(weather_id) REFERENCES weather(id)
+                 FOREIGN KEY(fish_id) REFERENCES fish(id) ON DELETE CASCADE,
+                 FOREIGN KEY(weather_id) REFERENCES weather(id) ON DELETE CASCADE
                  )
                  """.formatted(tableName);
 
