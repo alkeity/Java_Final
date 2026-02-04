@@ -20,6 +20,12 @@ public record Fish(
         return new Builder();
     }
 
+    @Override
+    public String toString() {
+        return "lv.%d %s, %s fish at %s; required time: %s; required weather: %s\n"
+                .formatted(level, name, type, location, timePeriod, weather);
+    }
+
     public static class Builder {
         private long id;
         private String name;

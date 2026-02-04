@@ -98,7 +98,7 @@ public class FishDAO {
                     .build();
             allFish.add(fish);
         }
-        return allFish;
+        return Collections.unmodifiableList(allFish);
     }
 
     public static List<Fish> getAvailable() throws SQLException {
@@ -190,7 +190,7 @@ public class FishDAO {
                 availableFish.add(fish);
             }
         }
-        return availableFish;
+        return Collections.unmodifiableList(availableFish);
     }
 
     public static Fish getByID(long id) throws SQLException {
@@ -250,6 +250,23 @@ public class FishDAO {
                         .withTimePeriod(time)
                         .withLocation(location)
                         .build();
+            }
+        }
+    }
+
+    // tmp for console
+    public static long getIdByName(String name) throws SQLException {
+        String sql = "SELECT id FROM fish WHERE fish.name = ?";
+
+        try (Connection conn = Main.getDataSource().createConnection();
+             PreparedStatement cmd = conn.prepareStatement(sql)
+        ) {
+            cmd.setString(1, name);
+
+            try (ResultSet resultSet = cmd.executeQuery()) {
+                if (!resultSet.next())
+                    throw new ArrayIndexOutOfBoundsException("Fish with name %s does not exists".formatted(name));
+                return resultSet.getLong("id");
             }
         }
     }
